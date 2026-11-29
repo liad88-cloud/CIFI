@@ -1750,6 +1750,7 @@ const DEFAULT_SETTINGS = {
     Rank_Koi: 0, Crew_Koi: 1,
     Rank_Zeu: 0, Crew_Zeu: 1
   },
+  shipExtraInstalls: { Cradle: 0, Auxesia: 0, Zagreus: 0, Hephaestus: 0, Demeter: 0, Koios: 0, Zeus: 0 },
   progress: {
     ModValues_Level: 17,
     ModValues_Loops: 40,
@@ -1902,6 +1903,7 @@ function loadState() {
         shipsUnlocked: { ...DEFAULT_SETTINGS.shipsUnlocked, ...(parsed.settings.shipsUnlocked || {}) },
         weights: { ...DEFAULT_SETTINGS.weights, ...(parsed.settings.weights || {}) },
         ships: { ...DEFAULT_SETTINGS.ships, ...(parsed.settings.ships || {}) },
+        shipExtraInstalls: { ...DEFAULT_SETTINGS.shipExtraInstalls, ...(parsed.settings.shipExtraInstalls || {}) },
         progress: { ...DEFAULT_SETTINGS.progress, ...(parsed.settings.progress || {}) }
       };
     }
@@ -3605,6 +3607,30 @@ function formatBonusVal(v) {
   return 'x' + v.toFixed(2);
 }
 
+function getShipModRPBreakdown(shipName) {
+  const rpKey = `${shipName} RP`;
+  let total = 0;
+  const parts = [];
+  for (const n of nodes) {
+    const lv = n.level || 0;
+    const perLv = Number(n.bonuses && n.bonuses[rpKey]) || 0;
+    if (lv > 0 && perLv > 0) {
+      const add = perLv * lv;
+      total += add;
+      parts.push(`${n.code} +${add}`);
+    }
+  }
+  return { total, parts };
+}
+
+function getShipInstallsBudget(shipName) {
+  const rank = Math.max(0, Math.floor(Number(state.settings.ships[SHIP_RANK_KEY[shipName]]) || 0));
+  const modInfo = getShipModRPBreakdown(shipName);
+  const extra = Math.floor(Number(state.settings.shipExtraInstalls && state.settings.shipExtraInstalls[shipName]) || 0);
+  const total = Math.max(0, rank + modInfo.total + extra);
+  return { rank, modRP: modInfo.total, modParts: modInfo.parts, extra, total };
+}
+
 function evaluateShipInstalls(shipName, levelsObj) {
   const shipInstalls = INITIAL_SHIP_INSTALLS.filter(i => i.ship === shipName);
   const totalRanks = shipInstalls.reduce((acc, i) => acc + (levelsObj[i.id] || 0), 0);
@@ -3895,11 +3921,21 @@ function renderShips() {
 
     const shipRankKey = SHIP_RANK_KEY[shipName];
     const shipCrewKey = SHIP_CREW_KEY[shipName];
-    const shipRankVal = Math.max(0, Number(state.settings.ships[shipRankKey]) || 0);
     const shipCrewVal = Math.max(0, Number(state.settings.ships[shipCrewKey]) || 0);
+    const budget = getShipInstallsBudget(shipName);
     const shipSpriteUrl = SHIP_SPRITES[shipName] || '';
-    const allocBudget = shipRankVal > 0 ? shipRankVal : shipCrewVal;
-    const allocSourceLbl = shipRankVal > 0 ? `Rank ${shipRankVal}` : `Crew ${shipCrewVal}`;
+    const allocBudget = budget.total;
+    const modBreakdownStr = budget.modParts.length ? ` (${budget.modParts.join(', ')})` : '';
+    const extraBreakdownStr = budget.extra !== 0 ? ` + Other ${budget.extra > 0 ? '+' + budget.extra : budget.extra}` : '';
+    const installsTooltip = `Total Installs = Rank ${budget.rank} + Mods ${budget.modRP}${modBreakdownStr}${extraBreakdownStr} = ${budget.total}. Editing this only adjusts Other Installs and never changes Ship Rank.`;
+    const bonusPills = [];
+    if (budget.modRP > 0) bonusPills.push(`Mods +${budget.modRP}`);
+    if (budget.extra !== 0) bonusPills.push(`Other ${budget.extra > 0 ? '+' + budget.extra : budget.extra}`);
+    const usedStyle = budget.total > 0
+      ? (evalData.totalRanks > budget.total
+          ? 'border-color:rgba(248,113,113,0.55);color:var(--red);'
+          : (evalData.totalRanks === budget.total ? 'border-color:rgba(52,211,153,0.45);color:var(--green);' : ''))
+      : '';
 
     card.innerHTML = `
       <div class="ship-head">
@@ -3911,11 +3947,16 @@ function renderShips() {
             <span>Crew</span>
             <input type="number" min="0" step="1" class="ship-inline-input" data-ship-crew-input="${escapeHtml(shipName)}" value="${shipCrewVal}" />
           </label>
-          <label class="ship-inline-field" title="Enter available Installs / Rank budget for Auto-Calc (synced with Player Settings)">
-            <span>Installs</span>
-            <input type="number" min="0" step="1" class="ship-inline-input" data-ship-rank-input="${escapeHtml(shipName)}" value="${shipRankVal}" placeholder="${evalData.totalRanks}" />
+          <label class="ship-inline-field" title="Ship Rank (synced with Player Settings & Mod Map E-branch formulas; also adds 1:1 to available Installs)">
+            <span>Rank</span>
+            <input type="number" min="0" step="1" class="ship-inline-input" data-ship-rank-input="${escapeHtml(shipName)}" value="${budget.rank}" />
           </label>
-          <span class="ship-stat-badge">Used: <strong>${evalData.totalRanks}</strong></span>
+          <label class="ship-inline-field" title="${escapeHtml(installsTooltip)}">
+            <span>Installs</span>
+            <input type="number" min="0" step="1" class="ship-inline-input" data-ship-installs-input="${escapeHtml(shipName)}" value="${budget.total}" placeholder="${evalData.totalRanks}" />
+          </label>
+          ${bonusPills.length ? `<span class="ship-stat-badge" style="border-color:rgba(56,189,248,0.45);color:#bae6fd;" title="${escapeHtml(installsTooltip)}">${escapeHtml(bonusPills.join(' · '))}</span>` : ''}
+          <span class="ship-stat-badge" style="${usedStyle}">Used: <strong>${evalData.totalRanks}${budget.total > 0 ? ' / ' + budget.total : ''}</strong></span>
           ${bestRow ? `<span class="ship-stat-badge" style="border-color:rgba(250,204,21,0.5);color:var(--gold);">★ Next: <strong>[#${bestRow.inst.pos}] ${escapeHtml(bestRow.inst.name)}</strong></span>` : ''}
         </div>
         <div class="ship-actions">
@@ -3925,7 +3966,7 @@ function renderShips() {
           ${shipImgUrl ? `<button class="btn btn-danger" data-clear-img="${escapeHtml(shipName)}" title="Switch to hex nodes">✕</button>` : ''}
           <button class="btn btn-gold" data-alloc-ship="${escapeHtml(shipName)}" data-alloc-n="1" ${bestRow ? '' : 'disabled'}>+1 Next</button>
           <button class="btn btn-primary" data-alloc-ship="${escapeHtml(shipName)}" data-alloc-n="5" ${bestRow ? '' : 'disabled'}>Auto +5</button>
-          <button class="btn btn-gold" data-calc-budget-ship="${escapeHtml(shipName)}" ${allocBudget > 0 ? '' : 'disabled'} title="Optimally allocate all available installs using ${allocSourceLbl} (enter Installs or Crew)">⚡ Calc All (${allocBudget})</button>
+          <button class="btn btn-gold" data-calc-budget-ship="${escapeHtml(shipName)}" ${allocBudget > 0 ? '' : 'disabled'} title="${escapeHtml(installsTooltip)}">⚡ Calc All (${allocBudget})</button>
           <button class="btn" data-realloc-ship="${escapeHtml(shipName)}" ${evalData.totalRanks > 0 ? '' : 'disabled'}>↺ Re-Allocate (${evalData.totalRanks})</button>
           <button class="btn btn-danger" data-reset-ship="${escapeHtml(shipName)}" ${evalData.totalRanks > 0 ? '' : 'disabled'} title="Reset all 11 installs on The ${escapeHtml(shipName)} to 0">↺ Reset</button>
         </div>
@@ -4023,13 +4064,7 @@ function renderShips() {
         saveState();
       });
       crewInp.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          crewInp.blur();
-          const rankV = Math.max(0, Math.floor(Number(state.settings.ships[SHIP_RANK_KEY[shipName]]) || 0));
-          const crewV = Math.max(0, Math.floor(Number(state.settings.ships[SHIP_CREW_KEY[shipName]]) || 0));
-          const budgetV = rankV > 0 ? rankV : crewV;
-          if (budgetV > 0) allocateShipRanks(shipName, 0, true, budgetV);
-        }
+        if (e.key === 'Enter') crewInp.blur();
       });
     }
     const rankInp = card.querySelector('[data-ship-rank-input]');
@@ -4045,19 +4080,29 @@ function renderShips() {
         saveState();
       });
       rankInp.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          rankInp.blur();
-          const v = Math.max(0, Math.floor(Number(state.settings.ships[SHIP_RANK_KEY[shipName]]) || 0));
-          if (v > 0) allocateShipRanks(shipName, 0, true, v);
+        if (e.key === 'Enter') rankInp.blur();
+      });
+    }
+    const installsInp = card.querySelector('[data-ship-installs-input]');
+    if (installsInp) {
+      installsInp.addEventListener('change', () => {
+        const desiredTotal = Math.max(0, Math.floor(Number(installsInp.value) || 0));
+        const curBudget = getShipInstallsBudget(shipName);
+        if (!state.settings.shipExtraInstalls) {
+          state.settings.shipExtraInstalls = { ...DEFAULT_SETTINGS.shipExtraInstalls };
         }
+        state.settings.shipExtraInstalls[shipName] = desiredTotal - (curBudget.rank + curBudget.modRP);
+        renderShips();
+        saveState();
+      });
+      installsInp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') installsInp.blur();
       });
     }
     const calcBudgetBtn = card.querySelector('[data-calc-budget-ship]');
     if (calcBudgetBtn) {
       calcBudgetBtn.addEventListener('click', () => {
-        const rVal = Math.max(0, Math.floor(Number(state.settings.ships[SHIP_RANK_KEY[shipName]]) || 0));
-        const cVal = Math.max(0, Math.floor(Number(state.settings.ships[SHIP_CREW_KEY[shipName]]) || 0));
-        const budgetV = rVal > 0 ? rVal : cVal;
+        const budgetV = getShipInstallsBudget(shipName).total;
         if (budgetV > 0) allocateShipRanks(shipName, 0, true, budgetV);
       });
     }
