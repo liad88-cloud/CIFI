@@ -1139,6 +1139,49 @@
     }
   }
 
+  /* Inline Editable Balance Controls (Mod Map, Tokens, Diamonds) */
+  .inline-bal-field {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    color: var(--muted); background: #090d1a;
+    border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 7px;
+    padding: 2px 5px 2px 7px; user-select: text;
+  }
+  .inline-bal-field:focus-within {
+    border-color: var(--gold); color: var(--text);
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.22);
+  }
+  .inline-bal-input {
+    width: 78px; background: transparent; color: var(--text);
+    border: none; outline: none; padding: 1px 2px;
+    font-family: var(--mono); font-size: 11.5px; font-weight: 800;
+    text-align: right; user-select: text;
+  }
+  .inline-bal-field.lg {
+    padding: 4px 8px 4px 10px; border-radius: 9px; font-size: 12px;
+    background: #090d1a; border-color: rgba(250, 204, 21, 0.5);
+  }
+  .inline-bal-input.lg {
+    width: 96px; font-size: 13.5px; color: var(--gold);
+  }
+  .opt-summary-right {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  }
+  .stats-mini {
+    align-items: center; gap: 6px;
+  }
+  .gist-grid-inner {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; align-items: end;
+  }
+  @media (max-width: 860px) {
+    .mob-bal-field { padding: 2px 5px 2px 6px; }
+    .mob-bal-field .inline-bal-input { width: 68px; font-size: 13px; }
+    .opt-summary-right { width: 100%; }
+    .inline-bal-field.lg { width: 100%; justify-content: space-between; padding: 6px 10px; }
+    .inline-bal-input.lg { flex: 1; font-size: 15px; width: auto; min-width: 80px; }
+    .gist-grid-inner { grid-template-columns: 1fr; gap: 8px; }
+  }
+
   /* GitHub Gist Cloud Sync */
   .sync-pill {
     font-family: var(--mono); font-size: 11px; font-weight: 700;
@@ -1219,7 +1262,10 @@
   <!-- Mobile Map Quick Status & Drawer Toggles (shown on <= 860px) -->
   <div class="mobile-map-bar" id="mobile-map-bar">
     <div class="mob-map-stats">
-      <span>MP: <strong id="mob-hud-mp">499</strong></span>
+      <label class="inline-bal-field mob-bal-field" for="mob-hud-mp-input" title="Edit current MP balance (supports e.g. 499, 1.5e12)">
+        <span>MP</span>
+        <input type="text" id="mob-hud-mp-input" class="inline-bal-input" autocomplete="off" spellcheck="false" value="499" aria-label="Mod Points Balance" />
+      </label>
       <span>Pts: <strong id="mob-hud-pts">3</strong></span>
     </div>
     <div class="mob-map-btns">
@@ -1251,7 +1297,10 @@
       <kbd>Drag</kbd> pan &nbsp;·&nbsp; <kbd>Scroll</kbd> zoom
     </div>
     <div class="stats-mini">
-      <span>MP: <strong id="hud-mp">499.00</strong></span>
+      <label class="inline-bal-field" for="hud-mp-input" title="Edit current MP balance (supports scientific notation like 499, 1.5e12, 1e100)">
+        <span>MP</span>
+        <input type="text" id="hud-mp-input" class="inline-bal-input" autocomplete="off" spellcheck="false" value="499" aria-label="Mod Points Balance" />
+      </label>
       <span>Pts: <strong id="hud-total-pts">3</strong></span>
       <span>Maxed: <strong id="hud-maxed">3/274</strong></span>
     </div>
@@ -1284,7 +1333,16 @@
 <!-- ================= TAB 2: TOKENS OPTIMIZER (v1.10.8) ================= -->
 <section id="tokens-view" class="view">
   <div class="opt-container">
-    <div class="opt-summary-bar" id="tokens-summary"></div>
+    <div class="opt-summary-bar" id="tokens-summary-wrap">
+      <div class="opt-summary-left" id="tokens-summary"></div>
+      <div class="opt-summary-right">
+        <label class="inline-bal-field lg" for="tok-balance-input" title="Edit your available Tokens balance directly">
+          <span>🪙 Balance</span>
+          <input type="number" id="tok-balance-input" class="inline-bal-input lg" min="0" step="1" inputmode="numeric" value="5000" aria-label="Tokens Available" />
+        </label>
+        <div class="opt-summary-actions" id="tokens-summary-actions"></div>
+      </div>
+    </div>
     <div id="tokens-plan-container"></div>
     <div>
       <div class="opt-section-title">Tier 1 Token Upgrades (12)</div>
@@ -1304,7 +1362,16 @@
 <!-- ================= TAB 3: DIAMONDS OPTIMIZER (v1.10.8 — 46 UPGRADES) ================= -->
 <section id="diamonds-view" class="view">
   <div class="opt-container">
-    <div class="opt-summary-bar" id="diamonds-summary"></div>
+    <div class="opt-summary-bar" id="diamonds-summary-wrap">
+      <div class="opt-summary-left" id="diamonds-summary"></div>
+      <div class="opt-summary-right">
+        <label class="inline-bal-field lg" for="diam-balance-input" title="Edit your available Diamonds balance directly">
+          <span>💎 Balance</span>
+          <input type="number" id="diam-balance-input" class="inline-bal-input lg" min="0" step="1" inputmode="numeric" value="1000" aria-label="Diamonds Available" />
+        </label>
+        <div class="opt-summary-actions" id="diamonds-summary-actions"></div>
+      </div>
+    </div>
     <div id="diamonds-plan-container"></div>
     <div>
       <div class="opt-section-title">Generators Boosts (MK1 – MK8)</div>
@@ -1401,43 +1468,65 @@
 <section id="settings-view" class="view active">
   <div class="settings-container">
     <div class="settings-grid">
-      <!-- GitHub Gist Cloud Sync (PC <-> Android) -->
-      <div class="card" id="gist-sync-card">
-        <h2>
-          <span>☁️ Cloud Sync (GitHub Gist)</span>
-          <span class="sync-pill" id="gist-status-pill">Not Configured</span>
-        </h2>
-        <p class="card-sub">Auto-syncs all tabs between PC &amp; Android via a private GitHub Gist. Your token stays local to this device and is never uploaded.</p>
-        <div class="field-list single-col" style="gap:8px;">
-          <div class="field">
-            <label for="gist-token">GitHub Personal Access Token (<code>gist</code> scope only)</label>
-            <input type="password" id="gist-token" autocomplete="off" spellcheck="false" placeholder="ghp_... or github_pat_..." />
-          </div>
-          <div class="field">
-            <label for="gist-id">Secret Gist ID (or full Gist URL — leave empty &amp; click Create)</label>
-            <input type="text" id="gist-id" autocomplete="off" spellcheck="false" placeholder="Leave blank to auto-create, or paste existing Gist ID" />
-          </div>
-          <label class="toggle-row">
-            <span>Auto-Sync (pull on open/focus · push 2.5s after edits)</span>
-            <input type="checkbox" id="gist-auto-sync" checked />
-          </label>
-        </div>
-        <div class="sync-btn-row">
-          <button class="btn btn-gold" id="btn-gist-create" type="button" title="Create a new secret Gist and upload your current progress">✨ Create Gist</button>
-          <button class="btn btn-primary" id="btn-gist-sync" type="button" title="Smart sync: pulls if cloud is newer, pushes if local is newer">☁️ Sync Now</button>
-          <button class="btn" id="btn-gist-pull" type="button" title="Overwrite this device with the latest Gist save">↓ Pull</button>
-          <button class="btn" id="btn-gist-push" type="button" title="Upload this device's save to the Gist">↑ Push</button>
-        </div>
-        <div class="sync-btn-row" style="margin-top:6px;">
-          <button class="btn" id="btn-gist-copy-link" type="button" title="Copy a private one-tap link containing your token & Gist ID in the URL #hash to pair another device (e.g. your phone)">📲 Copy Phone Pair Link</button>
-          <button class="btn btn-danger" id="btn-gist-disconnect" type="button" style="flex:0 0 auto;" title="Clear saved token & Gist ID on this device">Disconnect</button>
-        </div>
-        <div id="gist-meta-note" style="margin-top:8px;font-size:11px;font-family:var(--mono);color:var(--muted);"></div>
+      <!-- Unified Generators (from Optimizer_26_Generators.csv + ModValues Manual MK1-8) -->
+      <div class="card">
+        <h2>Generators (Unlocked &amp; Manual Purchased)</h2>
+        <p class="card-sub">Shared input: <strong>Unlocked</strong> gates Diamonds cards; <strong>Manually Purchased</strong> powers Mod Map (<code>D1c–D8c</code>) &amp; Hephaestus Installs.</p>
+        <table class="settings-table">
+          <thead>
+            <tr>
+              <th>Gen</th>
+              <th style="text-align:center;">Unlocked</th>
+              <th>Manually Purchased</th>
+            </tr>
+          </thead>
+          <tbody id="generators-settings-body"></tbody>
+        </table>
       </div>
+
+      <!-- Unified Ship Progress (Unlocked, Rank & Crew) -->
+      <div class="card card-span-2">
+        <h2>Ship Progress (Unlocked, Rank &amp; Crew)</h2>
+        <p class="card-sub">Shared input: <strong>Unlocked</strong> gates Demeter Shards in Diamonds &amp; Ships status; <strong>Rank</strong> &amp; <strong>Crew</strong> power Mod Map E-branch and Ship Install bonuses.</p>
+        <table class="settings-table">
+          <thead>
+            <tr>
+              <th>Ship</th>
+              <th style="text-align:center;">Unlocked</th>
+              <th style="text-align:center;" title="Research Bonus ×5 (🔬)">🔬 ×5</th>
+              <th>Best Rank</th>
+              <th>Best Crew</th>
+            </tr>
+          </thead>
+          <tbody id="ships-settings-body"></tbody>
+        </table>
+      </div>
+
+      <!-- Player Progress (Remaining ModValues Statistics) -->
+      <div class="card full-span">
+        <h2>Player Progress (ModValues Statistics)</h2>
+        <p class="card-sub">Live inputs for dynamic Loop Mod formulas (Level, Loops Filled, Loop Resets, Ops, Studies, Research, etc.). Manual MK1–MK8 are in the Generators card above.</p>
+        <div class="field-list" style="grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));" id="progress-fields"></div>
+      </div>
+
+      <!-- Tech Upgrades, Automation Hub & Gears (from CIFI Optimizer v1.10.8) -->
+      <div class="card full-span" id="tech-auto-gears-card">
+        <h2>
+          <span>Tech Upgrades, Automation Hub &amp; Gears (⚙)</span>
+          <div class="seg-group" role="group" aria-label="Tech Auto Gears Input Mode">
+            <button class="seg-btn active" id="btn-tag-quick" type="button" title="Enter summary totals directly">Quick Totals</button>
+            <button class="seg-btn" id="btn-tag-manual" type="button" title="Enter each individual Tech, Automation, and Gear level like the Excel sheet — sums calculate automatically">Manual (Excel)</button>
+          </div>
+        </h2>
+        <p class="card-sub" id="tag-card-sub">Powers <strong>Auxesia</strong> (Tech SW/HW), <strong>Hephaestus</strong> (Automations Owned), and <strong>⚙ Gear Multipliers</strong> (<code>×1.01^Lv</code> &amp; <code>×1.02^Lv</code>) on Ship Installs 1–7.</p>
+        <div class="field-list" style="grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));" id="tech-auto-gears-fields"></div>
+        <div id="tech-auto-gears-manual" style="display:none;"></div>
+      </div>
+
       <!-- Budget & Recommendation Settings -->
       <div class="card">
         <h2>Budget &amp; Recommendation</h2>
-        <p class="card-sub">Matches <code>Mods.csv</code> &amp; MTC v1.2.0.11 Value scoring. Supports scientific notation (e.g. <code>499</code>, <code>1.5e12</code>, <code>1e100</code>).</p>
+        <p class="card-sub">Matches <code>Mods.csv</code> &amp; MTC v1.2.0.11 Value scoring. You can also edit <strong>MP</strong> directly on the <strong>Mod Map</strong> tab.</p>
         <div class="field-list single-col">
           <div class="field">
             <label for="set-mp">MP This LR (Current Budget)</label>
@@ -1479,10 +1568,22 @@
         </div>
       </div>
 
-      <!-- Tokens, Diamonds & Ships Optimizer Settings (v1.10.8) -->
+      <!-- Resource Weights #1: Mod Map -->
       <div class="card">
-        <h2>Tokens, Diamonds &amp; Ships Optimizer (v1.10.8)</h2>
-        <p class="card-sub">6 Priorities power <strong>Tokens</strong>, <strong>Diamonds</strong>, and all <strong>7 Ships</strong>. Balances power <em>Spend</em> and <em>Show Next All</em>.</p>
+        <h2>Mod Map Weights (Strength)</h2>
+        <p class="card-sub">From <code>ModValues.csv</code>. Default 1 / 12 / 10 / 8 / 24 / 72. Set other weights to 1 to focus purely on MP.</p>
+        <div class="preset-row">
+          <button class="btn" id="preset-rec">Recommended</button>
+          <button class="btn" id="preset-mp">MP Focus</button>
+          <button class="btn" id="preset-long">Long Run</button>
+        </div>
+        <div class="field-list" id="weights-fields"></div>
+      </div>
+
+      <!-- Resource Weights #2: Tokens, Diamonds & Ships Optimizer (v1.10.8) -->
+      <div class="card">
+        <h2>Tokens, Diamonds &amp; Ships Weights (v1.10.8)</h2>
+        <p class="card-sub">6 Priorities power <strong>Tokens</strong>, <strong>Diamonds</strong>, and all <strong>7 Ships</strong>. You can also edit balances directly on the <strong>Tokens</strong> &amp; <strong>Diamonds</strong> tabs.</p>
         <div class="field-list" style="margin-bottom:11px;">
           <div class="field">
             <label for="set-tokens-budget">Tokens Available</label>
@@ -1515,71 +1616,36 @@
         </div>
       </div>
 
-      <!-- Resource Weights (Mod Map) -->
-      <div class="card">
-        <h2>Mod Map Weights (Strength)</h2>
-        <p class="card-sub">From <code>ModValues.csv</code>. Default 1 / 12 / 10 / 8 / 24 / 72. Set other weights to 1 to focus purely on MP.</p>
-        <div class="preset-row">
-          <button class="btn" id="preset-rec">Recommended</button>
-          <button class="btn" id="preset-mp">MP Focus</button>
-          <button class="btn" id="preset-long">Long Run</button>
-        </div>
-        <div class="field-list" id="weights-fields"></div>
-      </div>
-
-      <!-- Tech Upgrades, Automation Hub & Gears (from CIFI Optimizer v1.10.8) -->
-      <div class="card" id="tech-auto-gears-card">
+      <!-- Cloud Save (Below the Two Weights) -->
+      <div class="card full-span" id="gist-sync-card">
         <h2>
-          <span>Tech Upgrades, Automation Hub &amp; Gears (⚙)</span>
-          <div class="seg-group" role="group" aria-label="Tech Auto Gears Input Mode">
-            <button class="seg-btn active" id="btn-tag-quick" type="button" title="Enter summary totals directly">Quick Totals</button>
-            <button class="seg-btn" id="btn-tag-manual" type="button" title="Enter each individual Tech, Automation, and Gear level like the Excel sheet — sums calculate automatically">Manual (Excel)</button>
-          </div>
+          <span>☁️ Cloud Save (GitHub Gist)</span>
+          <span class="sync-pill" id="gist-status-pill">Not Configured</span>
         </h2>
-        <p class="card-sub" id="tag-card-sub">Powers <strong>Auxesia</strong> (Tech SW/HW), <strong>Hephaestus</strong> (Automations Owned), and <strong>⚙ Gear Multipliers</strong> (<code>×1.01^Lv</code> &amp; <code>×1.02^Lv</code>) on Ship Installs 1–7.</p>
-        <div class="field-list" id="tech-auto-gears-fields"></div>
-        <div id="tech-auto-gears-manual" style="display:none;"></div>
-      </div>
-
-      <!-- Unified Generators (from Optimizer_26_Generators.csv + ModValues Manual MK1-8) -->
-      <div class="card">
-        <h2>Generators (Unlocked &amp; Manual Purchased)</h2>
-        <p class="card-sub">Shared input: <strong>Unlocked</strong> gates Diamonds cards; <strong>Manually Purchased</strong> powers Mod Map (<code>D1c–D8c</code>) &amp; Hephaestus Installs.</p>
-        <table class="settings-table">
-          <thead>
-            <tr>
-              <th>Gen</th>
-              <th style="text-align:center;">Unlocked</th>
-              <th>Manually Purchased</th>
-            </tr>
-          </thead>
-          <tbody id="generators-settings-body"></tbody>
-        </table>
-      </div>
-
-      <!-- Unified Ship Progress (Unlocked, Rank & Crew) -->
-      <div class="card card-span-2">
-        <h2>Ship Progress (Unlocked, Rank &amp; Crew)</h2>
-        <p class="card-sub">Shared input: <strong>Unlocked</strong> gates Demeter Shards in Diamonds &amp; Ships status; <strong>Rank</strong> &amp; <strong>Crew</strong> power Mod Map E-branch and Ship Install bonuses.</p>
-        <table class="settings-table">
-          <thead>
-            <tr>
-              <th>Ship</th>
-              <th style="text-align:center;">Unlocked</th>
-              <th style="text-align:center;" title="Research Bonus ×5 (🔬)">🔬 ×5</th>
-              <th>Best Rank</th>
-              <th>Best Crew</th>
-            </tr>
-          </thead>
-          <tbody id="ships-settings-body"></tbody>
-        </table>
-      </div>
-
-      <!-- Player Progress (Remaining ModValues Statistics) -->
-      <div class="card" style="grid-column: 1 / -1;">
-        <h2>Player Progress (ModValues Statistics)</h2>
-        <p class="card-sub">Live inputs for dynamic Loop Mod formulas (Level, Loops Filled, Loop Resets, Ops, Studies, Research, etc.). Manual MK1–MK8 are in the Generators card above.</p>
-        <div class="field-list" style="grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));" id="progress-fields"></div>
+        <p class="card-sub">Optional: auto-sync all tabs between PC &amp; Android via a private GitHub Gist. Your token stays local to this device and is never uploaded.</p>
+        <div class="gist-grid-inner">
+          <div class="field">
+            <label for="gist-token">GitHub Personal Access Token (<code>gist</code> scope only)</label>
+            <input type="password" id="gist-token" autocomplete="off" spellcheck="false" placeholder="ghp_... or github_pat_..." />
+          </div>
+          <div class="field">
+            <label for="gist-id">Secret Gist ID (or full Gist URL — leave empty &amp; click Create)</label>
+            <input type="text" id="gist-id" autocomplete="off" spellcheck="false" placeholder="Leave blank to auto-create, or paste existing Gist ID" />
+          </div>
+        </div>
+        <label class="toggle-row" style="margin-top:8px;">
+          <span>Auto-Sync (pull on open/focus · push 2.5s after edits)</span>
+          <input type="checkbox" id="gist-auto-sync" checked />
+        </label>
+        <div class="sync-btn-row">
+          <button class="btn btn-gold" id="btn-gist-create" type="button" title="Create a new secret Gist and upload your current progress">✨ Create Gist</button>
+          <button class="btn btn-primary" id="btn-gist-sync" type="button" title="Smart sync: pulls if cloud is newer, pushes if local is newer">☁️ Sync Now</button>
+          <button class="btn" id="btn-gist-pull" type="button" title="Overwrite this device with the latest Gist save">↓ Pull</button>
+          <button class="btn" id="btn-gist-push" type="button" title="Upload this device's save to the Gist">↑ Push</button>
+          <button class="btn" id="btn-gist-copy-link" type="button" title="Copy a private one-tap link containing your token & Gist ID in the URL #hash to pair another device (e.g. your phone)">📲 Copy Phone Pair Link</button>
+          <button class="btn btn-danger" id="btn-gist-disconnect" type="button" style="flex:0 0 auto;" title="Clear saved token & Gist ID on this device">Disconnect</button>
+        </div>
+        <div id="gist-meta-note" style="margin-top:8px;font-size:11px;font-family:var(--mono);color:var(--muted);"></div>
       </div>
     </div>
   </div>
@@ -2521,12 +2587,14 @@ function renderMap() {
 
   // Update HUD stats
   document.getElementById('node-count-badge').textContent = `${nodes.length} nodes`;
-  const curBudgetLog = parseLog10(state.settings.mpBudgetStr);
-  const mpFmt = isFinite(curBudgetLog) ? formatLog10(curBudgetLog) : '0';
-  document.getElementById('hud-mp').textContent = mpFmt;
+  const mpStr = String(state.settings.mpBudgetStr ?? '0');
+  const hudMpEl = document.getElementById('hud-mp-input');
+  if (hudMpEl && document.activeElement !== hudMpEl) hudMpEl.value = mpStr;
+  const mobMpEl = document.getElementById('mob-hud-mp-input');
+  if (mobMpEl && document.activeElement !== mobMpEl) mobMpEl.value = mpStr;
+  const setMpEl = document.getElementById('set-mp');
+  if (setMpEl && document.activeElement !== setMpEl) setMpEl.value = mpStr;
   document.getElementById('hud-total-pts').textContent = totalPts;
-  const mobMp = document.getElementById('mob-hud-mp');
-  if (mobMp) mobMp.textContent = mpFmt;
   const mobPts = document.getElementById('mob-hud-pts');
   if (mobPts) mobPts.textContent = totalPts;
   document.getElementById('hud-maxed').textContent = `${maxedCount}/${nodes.length}`;
@@ -3095,26 +3163,27 @@ function renderTokens() {
   const budget = Math.max(0, Number(state.settings.tokensBudget) || 0);
   const p = state.settings.optPriorities;
   const sumEl = document.getElementById('tokens-summary');
+  const actEl = document.getElementById('tokens-summary-actions');
+  const balEl = document.getElementById('tok-balance-input');
+  const setBalEl = document.getElementById('set-tokens-budget');
+  if (balEl && document.activeElement !== balEl) balEl.value = budget;
+  if (setBalEl && document.activeElement !== setBalEl) setBalEl.value = budget;
   const planContainer = document.getElementById('tokens-plan-container');
 
   if (isAllMode) {
     sumEl.innerHTML = `
-      <div class="opt-summary-left">
-        <div class="opt-summary-title">🪙 Spend Tokens Plan (Show Next All)</div>
-        <div class="opt-summary-main">${tokenPlan.items.length > 0
-          ? `Acquire ${tokenPlan.items.length} ${tokenPlan.items.length === 1 ? 'upgrade' : 'upgrades'} (+${tokenPlan.totalLevels} total levels)`
-          : 'No affordable Token upgrades for current balance'}</div>
-        <div class="opt-summary-meta">
-          <span>Balance: <strong>${budget.toLocaleString()} 🪙</strong></span>
-          <span>Plan Cost: <strong style="color:var(--green)">${tokenPlan.spent.toLocaleString()} 🪙</strong></span>
-          <span>Left: <strong>${tokenPlan.remaining.toLocaleString()} 🪙</strong></span>
-          <span>Priorities: <strong>C:${p.Cells} M:${p.Mods} S:${p.Shards} R:${p.Researches} AP:${p.Academy}</strong></span>
-        </div>
-      </div>
-      <div class="opt-summary-actions">
-        <button class="btn btn-gold" id="btn-tok-spend-all" ${tokenPlan.items.length ? '' : 'disabled'}>Spend Tokens (+${tokenPlan.totalLevels})</button>
-        <button class="btn" id="btn-tok-to-settings">⚙️ Edit Balance &amp; Unlocks</button>
+      <div class="opt-summary-title">🪙 Spend Tokens Plan (Show Next All)</div>
+      <div class="opt-summary-main">${tokenPlan.items.length > 0
+        ? `Acquire ${tokenPlan.items.length} ${tokenPlan.items.length === 1 ? 'upgrade' : 'upgrades'} (+${tokenPlan.totalLevels} total levels)`
+        : 'No affordable Token upgrades for current balance'}</div>
+      <div class="opt-summary-meta">
+        <span>Plan Cost: <strong style="color:var(--green)">${tokenPlan.spent.toLocaleString()} 🪙</strong></span>
+        <span>Left: <strong>${tokenPlan.remaining.toLocaleString()} 🪙</strong></span>
+        <span>Priorities: <strong>C:${p.Cells} M:${p.Mods} S:${p.Shards} R:${p.Researches} AP:${p.Academy}</strong></span>
       </div>`;
+    actEl.innerHTML = `
+      <button class="btn btn-gold" id="btn-tok-spend-all" ${tokenPlan.items.length ? '' : 'disabled'}>Spend Tokens (+${tokenPlan.totalLevels})</button>
+      <button class="btn" id="btn-tok-to-settings">⚙️ Unlocks &amp; Weights</button>`;
     document.getElementById('btn-tok-spend-all').onclick = executeSpendAllTokens;
     document.getElementById('btn-tok-to-settings').onclick = () => switchTab('settings-view');
 
@@ -3134,21 +3203,17 @@ function renderTokens() {
     const bestTarget = bestT ? Math.min(bestT.maxLevel, bestCur + step) : 0;
     const bestAdd = bestT ? (bestTarget - bestCur) : 0;
     sumEl.innerHTML = `
-      <div class="opt-summary-left">
-        <div class="opt-summary-title">🪙 Suggested Next Token Purchase</div>
-        <div class="opt-summary-main">${bestT
-          ? `${escapeHtml(bestT.name)} (${bestCur} → ${bestTarget} / ${bestT.maxLevel})`
-          : 'No eligible Token upgrade under current filters'}</div>
-        <div class="opt-summary-meta">
-          <span>Balance: <strong>${budget.toLocaleString()} 🪙</strong></span>
-          ${bestM ? `<span>Cost: <strong style="color:var(--green)">${formatTokenCost(bestM.cost)} 🪙</strong></span>` : ''}
-          ${bestM ? `<span>Power: <strong style="color:var(--gold)">${bestM.power > 9999 ? formatLog10(Math.log10(bestM.power)) : bestM.power.toFixed(5)}</strong></span>` : ''}
-        </div>
-      </div>
-      <div class="opt-summary-actions">
-        <button class="btn btn-gold" id="btn-tok-acquire-best" ${bestT ? '' : 'disabled'}>${bestT ? `Acquire +${bestAdd} (To ${bestTarget})` : 'Acquire Suggested'}</button>
-        <button class="btn" id="btn-tok-to-settings">⚙️ Edit Balance &amp; Unlocks</button>
+      <div class="opt-summary-title">🪙 Suggested Next Token Purchase</div>
+      <div class="opt-summary-main">${bestT
+        ? `${escapeHtml(bestT.name)} (${bestCur} → ${bestTarget} / ${bestT.maxLevel})`
+        : 'No eligible Token upgrade under current filters'}</div>
+      <div class="opt-summary-meta">
+        ${bestM ? `<span>Cost: <strong style="color:var(--green)">${formatTokenCost(bestM.cost)} 🪙</strong></span>` : ''}
+        ${bestM ? `<span>Power: <strong style="color:var(--gold)">${bestM.power > 9999 ? formatLog10(Math.log10(bestM.power)) : bestM.power.toFixed(5)}</strong></span>` : ''}
       </div>`;
+    actEl.innerHTML = `
+      <button class="btn btn-gold" id="btn-tok-acquire-best" ${bestT ? '' : 'disabled'}>${bestT ? `Acquire +${bestAdd} (To ${bestTarget})` : 'Acquire Suggested'}</button>
+      <button class="btn" id="btn-tok-to-settings">⚙️ Unlocks &amp; Weights</button>`;
     if (bestT) document.getElementById('btn-tok-acquire-best').onclick = () => changeTokenLevel(bestT.id, +step);
     document.getElementById('btn-tok-to-settings').onclick = () => switchTab('settings-view');
     planContainer.innerHTML = '';
@@ -3354,26 +3419,27 @@ function renderDiamonds() {
   const budget = Math.max(0, Number(state.settings.diamondsBudget) || 0);
   const p = state.settings.optPriorities;
   const sumEl = document.getElementById('diamonds-summary');
+  const actEl = document.getElementById('diamonds-summary-actions');
+  const balEl = document.getElementById('diam-balance-input');
+  const setBalEl = document.getElementById('set-diamonds-budget');
+  if (balEl && document.activeElement !== balEl) balEl.value = budget;
+  if (setBalEl && document.activeElement !== setBalEl) setBalEl.value = budget;
   const planContainer = document.getElementById('diamonds-plan-container');
 
   if (isAllMode) {
     sumEl.innerHTML = `
-      <div class="opt-summary-left">
-        <div class="opt-summary-title">💎 Spend Diamonds Plan (Show Next All)</div>
-        <div class="opt-summary-main">${diamondPlan.items.length > 0
-          ? `Acquire ${diamondPlan.items.length} ${diamondPlan.items.length === 1 ? 'upgrade' : 'upgrades'} (+${diamondPlan.totalLevels} total levels)`
-          : 'No affordable Diamond upgrades for current balance'}</div>
-        <div class="opt-summary-meta">
-          <span>Balance: <strong>${budget.toLocaleString()} 💎</strong></span>
-          <span>Plan Cost: <strong style="color:var(--green)">${diamondPlan.spent.toLocaleString()} 💎</strong></span>
-          <span>Left: <strong>${diamondPlan.remaining.toLocaleString()} 💎</strong></span>
-          <span>Priorities: <strong>C:${p.Cells} M:${p.Mods} S:${p.Shards} R:${p.Researches} AP:${p.Academy} Mat:${p.Materials}</strong></span>
-        </div>
-      </div>
-      <div class="opt-summary-actions">
-        <button class="btn btn-gold" id="btn-diam-spend-all" ${diamondPlan.items.length ? '' : 'disabled'}>Spend Diamonds (+${diamondPlan.totalLevels})</button>
-        <button class="btn" id="btn-diam-to-settings">⚙️ Edit Balance &amp; Unlocks</button>
+      <div class="opt-summary-title">💎 Spend Diamonds Plan (Show Next All)</div>
+      <div class="opt-summary-main">${diamondPlan.items.length > 0
+        ? `Acquire ${diamondPlan.items.length} ${diamondPlan.items.length === 1 ? 'upgrade' : 'upgrades'} (+${diamondPlan.totalLevels} total levels)`
+        : 'No affordable Diamond upgrades for current balance'}</div>
+      <div class="opt-summary-meta">
+        <span>Plan Cost: <strong style="color:var(--green)">${diamondPlan.spent.toLocaleString()} 💎</strong></span>
+        <span>Left: <strong>${diamondPlan.remaining.toLocaleString()} 💎</strong></span>
+        <span>Priorities: <strong>C:${p.Cells} M:${p.Mods} S:${p.Shards} R:${p.Researches} AP:${p.Academy} Mat:${p.Materials}</strong></span>
       </div>`;
+    actEl.innerHTML = `
+      <button class="btn btn-gold" id="btn-diam-spend-all" ${diamondPlan.items.length ? '' : 'disabled'}>Spend Diamonds (+${diamondPlan.totalLevels})</button>
+      <button class="btn" id="btn-diam-to-settings">⚙️ Unlocks &amp; Weights</button>`;
     document.getElementById('btn-diam-spend-all').onclick = executeSpendAllDiamonds;
     document.getElementById('btn-diam-to-settings').onclick = () => switchTab('settings-view');
 
@@ -3393,21 +3459,17 @@ function renderDiamonds() {
     const bestTarget = bestD ? Math.min(bestD.maxLevel, bestCur + step) : 0;
     const bestAdd = bestD ? (bestTarget - bestCur) : 0;
     sumEl.innerHTML = `
-      <div class="opt-summary-left">
-        <div class="opt-summary-title">💎 Suggested Next Diamond Purchase</div>
-        <div class="opt-summary-main">${bestD
-          ? `${escapeHtml(bestD.name)} (${bestCur} → ${bestTarget} / ${bestD.maxLevel})`
-          : 'No eligible Diamond upgrade under current filters'}</div>
-        <div class="opt-summary-meta">
-          <span>Balance: <strong>${budget.toLocaleString()} 💎</strong></span>
-          ${bestM ? `<span>Cost: <strong style="color:var(--green)">${bestM.cost.toLocaleString()} 💎</strong></span>` : ''}
-          ${bestM ? `<span>Power: <strong style="color:var(--gold)">${bestM.power > 99999 ? formatLog10(Math.log10(bestM.power)) : bestM.power.toFixed(5)}</strong></span>` : ''}
-        </div>
-      </div>
-      <div class="opt-summary-actions">
-        <button class="btn btn-gold" id="btn-diam-acquire-best" ${bestD ? '' : 'disabled'}>${bestD ? `Acquire +${bestAdd} (To ${bestTarget})` : 'Acquire Suggested'}</button>
-        <button class="btn" id="btn-diam-to-settings">⚙️ Edit Balance &amp; Unlocks</button>
+      <div class="opt-summary-title">💎 Suggested Next Diamond Purchase</div>
+      <div class="opt-summary-main">${bestD
+        ? `${escapeHtml(bestD.name)} (${bestCur} → ${bestTarget} / ${bestD.maxLevel})`
+        : 'No eligible Diamond upgrade under current filters'}</div>
+      <div class="opt-summary-meta">
+        ${bestM ? `<span>Cost: <strong style="color:var(--green)">${bestM.cost.toLocaleString()} 💎</strong></span>` : ''}
+        ${bestM ? `<span>Power: <strong style="color:var(--gold)">${bestM.power > 99999 ? formatLog10(Math.log10(bestM.power)) : bestM.power.toFixed(5)}</strong></span>` : ''}
       </div>`;
+    actEl.innerHTML = `
+      <button class="btn btn-gold" id="btn-diam-acquire-best" ${bestD ? '' : 'disabled'}>${bestD ? `Acquire +${bestAdd} (To ${bestTarget})` : 'Acquire Suggested'}</button>
+      <button class="btn" id="btn-diam-to-settings">⚙️ Unlocks &amp; Weights</button>`;
     if (bestD) document.getElementById('btn-diam-acquire-best').onclick = () => changeDiamondLevel(bestD.id, +step);
     document.getElementById('btn-diam-to-settings').onclick = () => switchTab('settings-view');
     planContainer.innerHTML = '';
@@ -4179,7 +4241,6 @@ function renderTechAutoGearsSection() {
   const btnM = document.getElementById('btn-tag-manual');
   const subEl = document.getElementById('tag-card-sub');
 
-  card.classList.toggle('full-span', isManual);
   btnQ.classList.toggle('active', !isManual);
   btnM.classList.toggle('active', isManual);
   quickEl.style.display = isManual ? 'none' : '';
@@ -4809,26 +4870,51 @@ function initEvents() {
   document.getElementById('btn-search-go').onclick = runSearch;
   document.getElementById('map-search').addEventListener('keydown', e => { if (e.key === 'Enter') runSearch(); });
 
-  // Settings listeners
-  document.getElementById('set-mp').addEventListener('input', (e) => {
-    state.settings.mpBudgetStr = e.target.value.trim() || '0';
-    recomputeAll(); renderMap(); saveState();
-  });
+  // Settings & Inline Tab Balance listeners
+  const bindMpInput = (elId) => {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.addEventListener('input', (e) => {
+      state.settings.mpBudgetStr = e.target.value.trim() || '0';
+      recomputeAll(); renderMap(); saveState();
+    });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.blur(); });
+  };
+  bindMpInput('set-mp');
+  bindMpInput('hud-mp-input');
+  bindMpInput('mob-hud-mp-input');
+
   document.getElementById('set-cost-imp').addEventListener('input', (e) => {
     state.settings.costImportance = Number(e.target.value);
     document.getElementById('cost-imp-val').textContent = e.target.value;
     recomputeAll(); renderMap(); saveState();
   });
-  document.getElementById('set-tokens-budget').addEventListener('input', (e) => {
-    const v = parseFloat(e.target.value);
-    state.settings.tokensBudget = isNaN(v) ? 0 : Math.max(0, v);
-    renderTokens(); saveState();
-  });
-  document.getElementById('set-diamonds-budget').addEventListener('input', (e) => {
-    const v = parseFloat(e.target.value);
-    state.settings.diamondsBudget = isNaN(v) ? 0 : Math.max(0, v);
-    renderDiamonds(); saveState();
-  });
+
+  const bindTokenBudgetInput = (elId) => {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      state.settings.tokensBudget = isNaN(v) ? 0 : Math.max(0, v);
+      renderTokens(); saveState();
+    });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.blur(); });
+  };
+  bindTokenBudgetInput('set-tokens-budget');
+  bindTokenBudgetInput('tok-balance-input');
+
+  const bindDiamondBudgetInput = (elId) => {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      state.settings.diamondsBudget = isNaN(v) ? 0 : Math.max(0, v);
+      renderDiamonds(); saveState();
+    });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.blur(); });
+  };
+  bindDiamondBudgetInput('set-diamonds-budget');
+  bindDiamondBudgetInput('diam-balance-input');
   const bindFlag = (elId, key) => {
     document.getElementById(elId).addEventListener('change', (e) => {
       state.settings.optFlags[key] = e.target.checked;
