@@ -2036,6 +2036,18 @@ function computeCostAtLevelLog10(node, levelVal) {
         rem -= take;
         chunkIdx += 1;
       }
+    } else if (node.code === 'F04') {
+      const logSB = L < 5 ? 12 : Math.log10(1.5e39);
+      const logBG = L < 5 ? 12 : -Infinity;
+      const logEffBase = isFinite(logBG) ? log10Add(logSB, logBG + Math.log10(L)) : logSB;
+      logBasePart = L * logEffBase;
+    } else if (node.code === 'GU1') {
+      const tier = Math.floor(L / 10);
+      const logEffBase = 20 + tier * 5 + Math.max(tier - 1, 0) * 5;
+      logBasePart = L * logEffBase;
+    } else if (node.code === 'I27') {
+      const logEffBase = L < 10 ? 10 : L < 20 ? 15 : L < 50 ? 30 : L < 60 ? Math.log10(2e30) : Math.log10(3e30);
+      logBasePart = L * logEffBase;
     } else {
       const logSB = parseLog10(node.startBase);
       const logBG = parseLog10(node.baseGrowth);
